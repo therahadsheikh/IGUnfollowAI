@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IGUnfollowAI</title>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Futuristic Cyber-Glass Theme */
+      --deep-bg: #030307;
+      --bg-gradient: radial-gradient(circle at top left, #0d0c1d 0%, #030307 70%);
+      --neon-primary: #00f2ff;
+      --neon-secondary: #ff007f;
+      --neon-glow-primary: 0 0 15px rgba(0, 242, 255, 0.45);
+      --neon-glow-secondary: 0 0 15px rgba(255, 0, 127, 0.45);
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.06);
+      --glass-hover-border: rgba(0, 242, 255, 0.25);
+      --text-main: #f3f4f6;
+      --text-sub: #9ca3af;
+      --card-gradient: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.01) 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      min-height: 560px;
+      background: var(--deep-bg);
+      background-image: var(--bg-gradient);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+      padding-bottom: 70px; /* Space for sticky nav bar */
+      position: relative;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--neon-primary);
+    }
+
+    /* Access Modal Overlay */
+    #access-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 3, 7, 0.95);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(12px);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .modal-card {
+      width: 330px;
+      background: var(--glass-bg);
+      border: 1px solid var(--neon-secondary);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 0 35px rgba(255, 0, 127, 0.15);
+      position: relative;
+    }
+
+    .modal-card::before {
+      content: 'SECURITY PROTOCOL';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--deep-bg);
+      padding: 2px 10px;
+      font-size: 9px;
+      color: var(--neon-secondary);
+      font-weight: 800;
+      letter-spacing: 2px;
+      border: 1px solid var(--neon-secondary);
+      border-radius: 4px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 10px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-subtitle {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .modal-pricing-box {
+      background: rgba(255, 0, 127, 0.04);
+      border: 1px dashed rgba(255, 0, 127, 0.3);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 11px;
+      color: #fff;
+    }
+
+    .upgrade-cta {
+      background: linear-gradient(135deg, var(--neon-secondary), #b0005a);
+      color: white;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      border: none;
+      width: 100%;
+      text-transform: uppercase;
+      box-shadow: var(--neon-glow-secondary);
+      transition: all 0.2s ease-in-out;
+    }
+
+    .upgrade-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(255, 0, 127, 0.6);
+    }
+
+    .modal-close {
+      font-size: 11px;
+      color: var(--text-sub);
+      cursor: pointer;
+      text-decoration: none;
+      opacity: 0.6;
+      margin-top: 14px;
+      display: inline-block;
+      transition: opacity 0.2s;
+    }
+
+    .modal-close:hover {
+      opacity: 1;
+      color: #fff;
+    }
+
+    /* Header styling */
+    .header {
+      padding: 18px 20px;
+      background: rgba(13, 12, 29, 0.4);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 26px;
+      height: 26px;
+      filter: drop-shadow(0 0 8px var(--neon-primary));
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(to right, #ffffff, var(--neon-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tier-badge {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--neon-secondary);
+      color: var(--neon-secondary);
+      text-shadow: 0 0 5px rgba(255, 0, 127, 0.2);
+      box-shadow: inset 0 0 5px rgba(255, 0, 127, 0.1);
+      text-transform: uppercase;
+    }
+
+    .tier-badge.pro {
+      border-color: var(--neon-primary);
+      color: var(--neon-primary);
+      text-shadow: 0 0 5px rgba(0, 242, 255, 0.2);
+      box-shadow: inset 0 0 5px rgba(0, 242, 255, 0.1);
+    }
+
+    /* Content Area */
+    .tab-content {
+      display: none;
+      padding: 16px;
+      animation: tabFadeIn 0.3s ease-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Info Banner/Connection State */
+    .banner {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+
+    .banner.alert {
+      border-color: rgba(255, 0, 127, 0.3);
+      background: rgba(255, 0, 127, 0.02);
+    }
+
+    .banner.success {
+      border-color: rgba(0, 242, 255, 0.3);
+      background: rgba(0, 242, 255, 0.02);
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--neon-primary);
+      box-shadow: var(--neon-glow-primary);
+      object-fit: cover;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .user-status {
+      font-size: 10px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+    }
+
+    .status-dot.offline {
+      background: #ef4444;
+    }
+
+    .btn-login {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    .btn-login:hover {
+      background: var(--neon-primary);
+      color: #000;
+      border-color: var(--neon-primary);
+      box-shadow: var(--neon-glow-primary);
+    }
+
+    /* Grid Dashboard Metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-card {
+      background: var(--glass-bg);
+      background-image: var(--card-gradient);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card:hover {
+      border-color: var(--glass-hover-border);
+      transform: translateY(-1px);
+    }
+
+    .metric-card.highlight {
+      border-color: rgba(255, 0, 127, 0.15);
+    }
+
+    .metric-card.highlight:hover {
+      border-color: rgba(255, 0, 127, 0.35);
+    }
+
+    .metric-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+      letter-spacing: -0.5px;
+    }
+
+    .metric-val.neon-blue {
+      color: var(--neon-primary);
+      text-shadow: 0 0 10px rgba(0, 242, 255, 0.15);
+    }
+
+    .metric-val.neon-pink {
+      color: var(--neon-secondary);
+      text-shadow: 0 0 10px rgba(255, 0, 127, 0.15);
+    }
+
+    .metric-lbl {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Core Action Buttons */
+    .scan-container {
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .btn-scan {
+      background: linear-gradient(90deg, var(--neon-primary), #00a2ff);
+      color: #000;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      padding: 14px;
+      border-radius: 14px;
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--neon-glow-primary);
+      transition: all 0.2s ease-in-out;
+    }
+
+    .btn-scan:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(0, 242, 255, 0.7);
+    }
+
+    .btn-scan:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Progress & Status */
+    .progress-wrapper {
+      display: none;
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--neon-primary);
+      box-shadow: var(--neon-glow-primary);
+      transition: width 0.2s ease;
+    }
+
+    .progress-text {
+      font-size: 10px;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* List Container Styling (Used in Unfollowers and Tracker) */
+    .list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .list-item {
+      background: var(--glass-bg);
+      background-image: var(--card-gradient);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+
+    .list-item:hover {
+      border-color: var(--glass-hover-border);
+    }
+
+    .item-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      object-fit: cover;
+    }
+
+    .item-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-username {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .item-username:hover {
+      color: var(--neon-primary);
+    }
+
+    .item-fullname {
+      font-size: 10px;
+      color: var(--text-sub);
+      max-width: 160px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-badge {
+      font-size: 8px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .item-badge.lost {
+      background: rgba(255, 0, 127, 0.1);
+      color: var(--neon-secondary);
+      border: 1px solid rgba(255, 0, 127, 0.25);
+    }
+
+    .item-badge.new {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-visit {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s;
+    }
+
+    .btn-visit:hover {
+      background: rgba(0, 242, 255, 0.08);
+      border-color: var(--neon-primary);
+      color: var(--neon-primary);
+      text-shadow: 0 0 5px rgba(0, 242, 255, 0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 10px;
+      color: var(--text-sub);
+    }
+
+    .empty-icon {
+      font-size: 24px;
+      margin-bottom: 8px;
+      opacity: 0.5;
+    }
+
+    .empty-text {
+      font-size: 11px;
+    }
+
+    /* Premium Features list styling */
+    .premium-card {
+      background: var(--glass-bg);
+      background-image: var(--card-gradient);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .premium-card.active-pro {
+      border-color: var(--neon-primary);
+      box-shadow: 0 0 20px rgba(0, 242, 255, 0.05);
+    }
+
+    .premium-feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .feature-check {
+      color: var(--neon-primary);
+      font-weight: 800;
+    }
+
+    .license-input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .license-input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 12px;
+      font-family: monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .license-input:focus {
+      border-color: var(--neon-primary);
+    }
+
+    .btn-activate {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-activate:hover:not(:disabled) {
+      background: var(--neon-primary);
+      color: #000;
+      border-color: var(--neon-primary);
+      box-shadow: var(--neon-glow-primary);
+    }
+
+    .btn-activate:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .deactivate-container {
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .btn-deactivate {
+      font-size: 11px;
+      color: var(--neon-secondary);
+      text-decoration: underline;
+      background: none;
+      border: none;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+
+    .btn-deactivate:hover {
+      opacity: 1;
+    }
+
+    .export-container {
+      margin-top: 8px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-export {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-export:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--text-sub);
+    }
+
+    .btn-export:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* Sticky Bottom Nav Bar */
+    .nav-bar {
+      display: flex;
+      background: rgba(13, 12, 29, 0.85);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--glass-border);
+      padding: 10px 6px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-sub);
+      stroke-width: 2;
+      fill: none;
+      transition: all 0.2s;
+    }
+
+    .nav-item:hover {
+      color: var(--text-main);
+    }
+
+    .nav-item:hover svg {
+      stroke: var(--text-main);
+    }
+
+    .nav-item.active {
+      color: var(--neon-primary);
+    }
+
+    .nav-item.active svg {
+      stroke: var(--neon-primary);
+      filter: drop-shadow(0 0 4px rgba(0, 242, 255, 0.5));
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Access Control Modal for Free Tier -->
+  <div id="access-modal-overlay">
+    <div class="modal-card">
+      <div class="modal-title">ELITE ACCESS</div>
+      <div class="modal-subtitle">Basic scan limit reached. To continue performing premium tracking, please upgrade to full access.</div>
+      
+      <div class="modal-pricing-box">
+        <strong>IGUnfollowAI Pro License</strong><br>
+        Unlimited Scanning • CSV Export • Detailed History Tracker
+      </div>
+
+      <button class="upgrade-cta" id="modal-upgrade-btn">UPGRADE NOW via Polar.sh</button>
+      <a class="modal-close" id="modal-close-btn">Cancel & Go Back</a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <line x1="17" y1="8" x2="23" y2="14"/>
+        <line x1="23" y1="8" x2="17" y2="14"/>
+      </svg>
+      <h1>IGUnfollowAI</h1>
+    </div>
+    <span class="tier-badge" id="user-tier-badge">BASIC</span>
+  </div>
+
+  <!-- TAB 1: DASHBOARD -->
+  <div id="tab-dashboard" class="tab-content active">
+    <!-- Logged in state info -->
+    <div id="connection-banner" class="banner alert">
+      <span class="status-dot offline" id="connection-dot"></span>
+      <div class="user-info" id="connection-text">Verifying Instagram login status...</div>
+      <button class="btn-login" id="btn-login" style="display:none;">Log In</button>
+    </div>
+
+    <!-- Scan Button -->
+    <div class="scan-container">
+      <button class="btn-scan" id="btn-scan" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+        </svg>
+        Analyze Followers
+      </button>
+
+      <!-- Scan Progress Wrapper -->
+      <div class="progress-wrapper" id="progress-wrapper">
+        <div class="progress-text">
+          <span id="progress-label">Initializing analyzer...</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metrics Grid -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-val neon-blue" id="val-followers">0</div>
+        <div class="metric-lbl">Followers</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val neon-blue" id="val-following">0</div>
+        <div class="metric-lbl">Following</div>
+      </div>
+      <div class="metric-card highlight">
+        <div class="metric-val neon-pink" id="val-unmutuals">0</div>
+        <div class="metric-lbl">Not Following Back</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val" id="val-fans">0</div>
+        <div class="metric-lbl">Fans (Fans)</div>
+      </div>
+    </div>
+
+    <!-- Scanner Info Card -->
+    <div class="metric-card" style="text-align: left; padding: 12px 14px;">
+      <div style="font-size: 10px; color: var(--neon-primary); margin-bottom: 6px; font-weight: 800; letter-spacing: 1px;">ANALYTICS SUMMARY</div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px;">
+        <span style="opacity: 0.7;">Last Scan Time:</span>
+        <span id="stat-last-scan" style="font-weight: 600; color: #fff;">Never scanned</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px;">
+        <span style="opacity: 0.7;">Free Scans Remaining:</span>
+        <span id="stat-scans-left" style="font-weight: 600; color: var(--neon-secondary);">1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: UNFOLLOWERS (NOT FOLLOWING BACK) -->
+  <div id="tab-unfollowers" class="tab-content">
+    <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+      <span style="font-size: 11px; color: var(--text-sub); font-weight: 600;" id="unfollowers-count-lbl">0 Accounts detected</span>
+      <button class="btn-visit" id="btn-copy-unfollowers" style="padding: 4px 8px; font-size: 9px;" disabled>Copy Usernames</button>
+    </div>
+
+    <div class="list-container" id="unfollowers-list-container">
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-text">Perform an analyzer scan on the Dashboard tab to extract non-followers.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: RADAR (LOST & NEW TRACKER) -->
+  <div id="tab-tracker" class="tab-content">
+    <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+      <span style="font-size: 11px; color: var(--text-sub); font-weight: 600;">Lost & Gained Followers since last scan</span>
+      <div class="export-container" style="margin-top: 0;">
+        <button class="btn-visit" id="btn-export-csv" style="padding: 4px 8px; font-size: 9px;" disabled>Export Tracker CSV</button>
+      </div>
+    </div>
+
+    <div class="list-container" id="tracker-list-container">
+      <div class="empty-state">
+        <div class="empty-icon">🛰️</div>
+        <div class="empty-text">Scan twice to detect who unfollowed or newly followed you since the previous scan.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: PREMIUM / SECURE LICENSE -->
+  <div id="tab-premium" class="tab-content">
+    <div class="premium-card" id="premium-benefits-card">
+      <div style="font-size: 13px; color: var(--neon-primary); margin-bottom: 14px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;">Unlock Full tracking capabilities</div>
+      
+      <div class="premium-feature-item">
+        <span class="feature-check">✦</span>
+        <span><strong>Unlimited Profile Scans</strong> — Scan accounts of any size as many times as you like.</span>
+      </div>
+      <div class="premium-feature-item">
+        <span class="feature-check">✦</span>
+        <span><strong>Full Lost/New Tracker</strong> — Detect exactly who unfollowed you between scans.</span>
+      </div>
+      <div class="premium-feature-item">
+        <span class="feature-check">✦</span>
+        <span><strong>Excel/CSV Data Export</strong> — Export your followers, following, and unfollowers lists.</span>
+      </div>
+      <div class="premium-feature-item">
+        <span class="feature-check">✦</span>
+        <span><strong>Priority Support & Updates</strong> — Access direct support channels and stay bypass-ready.</span>
+      </div>
+      
+      <button class="upgrade-cta" id="btn-upgrade-premium" style="margin-top: 8px;">GET ELITE LICENSE KEY</button>
+    </div>
+
+    <!-- Active License State -->
+    <div class="metric-card" id="active-license-card" style="display: none; border-color: var(--neon-primary); text-align: left;">
+      <div style="font-size: 11px; color: var(--neon-primary); font-weight: 800; letter-spacing: 1px; margin-bottom: 6px;">LICENSE ACTIVE</div>
+      <div style="font-size: 12px; color: #fff; margin-bottom: 4px;">Uplink Connection Secure</div>
+      <div style="font-size: 10px; color: var(--text-sub);" id="license-expires-val">Expires: Lifetime</div>
+      <div class="deactivate-container">
+        <button class="btn-deactivate" id="btn-deactivate-license">Deactivate License Key</button>
+      </div>
+    </div>
+
+    <!-- Key Entry -->
+    <div class="card" id="license-entry-card" style="background: rgba(0, 0, 0, 0.2); border-color: rgba(255, 255, 255, 0.03);">
+      <div style="font-size: 10.5px; color: var(--text-sub); font-weight: 600; text-transform: uppercase; margin-bottom: 8px;">Enter license key</div>
+      <div class="license-input-group">
+        <input type="text" class="license-input" id="license-key-input" placeholder="XXXXXX-XXXXXX-XXXXXX-XXXXXX">
+        <button class="btn-activate" id="btn-activate-license">Activate</button>
+      </div>
+      <div style="font-size: 10px; color: #ff0055; margin-top: 8px; min-height: 12px;" id="license-error-text"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Nav Bar -->
+  <nav class="nav-bar">
+    <div class="nav-item active" data-tab="dashboard">
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="9"/>
+        <rect x="14" y="3" width="7" height="5"/>
+        <rect x="14" y="12" width="7" height="9"/>
+        <rect x="3" y="16" width="7" height="5"/>
+      </svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-tab="unfollowers">
+      <svg viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M19 8v6M16 11h6"/>
+      </svg>
+      Unfollowers
+    </div>
+    <div class="nav-item" data-tab="tracker">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+      Lost & New
+    </div>
+    <div class="nav-item" data-tab="premium">
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      Premium
+    </div>
+  </nav>
+
+  <script src="popup.js"></script>
+</body>
+</html>

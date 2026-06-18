@@ -1,0 +1,12 @@
+# LevelDB / Local Database files
+000003.log
+*.log
+CURRENT
+LOCK
+LOG
+LOG.old
+MANIFEST-*
+
+# OS files
+.DS_Store
+Thumbs.db
